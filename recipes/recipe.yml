@@ -42,12 +42,19 @@ modules:
         - fcitx5-qt
         # Bettbox proxy client (upstream RPM)
         - https://github.com/appshubcc/Bettbox/releases/download/v1.20.3/Bettbox-1.20.3-linux-amd64.rpm
+      # niri recommends waybar, but Noctalia provides the bar; don't install it
+      exclude:
+        - waybar
     remove:
       packages:
         # base-main ships IBus and its engines; we use fcitx5 instead
         - ibus
         - ibus-typing-booster
         - ibus-anthy
+
+  - type: script
+    scripts:
+      - niri-no-waybar.sh
 
   - type: systemd
     system:

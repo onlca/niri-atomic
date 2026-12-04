@@ -1,12 +1,12 @@
 ---
 # yaml-language-server: $schema=https://schema.blue-build.org/recipe-v1.json
 # image will be published to ghcr.io/<user>/<name>
-name: template
+name: niri-atomic
 # description will be included in the image's metadata
-description: This is my personal OS image.
+description: Fedora Atomic image with Niri + Noctalia, SDDM, fcitx5 and Bettbox.
 
 # the base image to build on top of (FROM) and the version tag to use
-base-image: ghcr.io/ublue-os/silverblue-main
+base-image: ghcr.io/ublue-os/base-main
 image-version: latest # You can pin to a specific version of Fedora as well
 
 # module configuration, executed in order
@@ -25,12 +25,34 @@ modules:
       packages:
         - micro
         - starship
+        # Niri (scrollable-tiling Wayland compositor, ships its own session file)
+        - niri
+        # SDDM display manager with the generic Wayland greeter
+        - sddm
+        - sddm-wayland-generic
+        - qt6-qtwayland
+        # Noctalia (Wayland desktop shell, packaged in Fedora)
+        - noctalia
+        # fcitx5 input method (with Chinese addons, GTK/Qt support & autostart)
+        - fcitx5
+        - fcitx5-autostart
+        - fcitx5-chinese-addons
+        - fcitx5-configtool
+        - fcitx5-gtk
+        - fcitx5-qt
+        # Bettbox proxy client (upstream RPM)
+        - https://github.com/appshubcc/Bettbox/releases/download/v1.20.3/Bettbox-1.20.3-linux-amd64.rpm
     remove:
       packages:
-        # example: removing firefox (in favor of the flatpak)
-        # "firefox" is the main package, "firefox-langpacks" is a dependency
-        - firefox
-        - firefox-langpacks # also remove firefox dependency (not required for all packages, this is a special case)
+        # base-main ships IBus and its engines; we use fcitx5 instead
+        - ibus
+        - ibus-typing-booster
+        - ibus-anthy
+
+  - type: systemd
+    system:
+      enabled:
+        - sddm
 
   - type: default-flatpaks
     configurations:
@@ -38,7 +60,6 @@ modules:
         scope: system
         # If no repo information is specified, Flathub will be used by default
         install: # system flatpaks we want all users to have and not remove
-          - org.mozilla.firefox
           - org.gnome.Loupe
       - scope: user # Also add Flathub user repo, but no user packages
 

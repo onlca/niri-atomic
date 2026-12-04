@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=Noctalia
+Comment=Noctalia Wayland desktop shell
+Exec=noctalia --daemon
+Terminal=false
+NoDisplay=true
+X-GNOME-Autostart-enabled=true

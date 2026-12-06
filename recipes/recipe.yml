@@ -43,7 +43,8 @@ modules:
         # Pantile 0.1.0, RPM built from source and attached to this repository's release.
         # Unsigned (Signature: none): dnf takes URL packages as @commandline, so no
         # gpg key is needed. Its own requires (glibc, gtk3, webkit2gtk4.1) are met.
-        - https://github.com/onlca/niri-atomic/releases/download/pantile-v0.1.0-20261206/pantile-0.1.0-1.x86_64.rpm
+        # r2 is the build whose files panel moves to the trash on Linux.
+        - https://github.com/onlca/niri-atomic/releases/download/pantile-v0.1.0-20261206-2/pantile-0.1.0-1.x86_64.rpm
         # Bettbox proxy client (upstream RPM)
         - https://github.com/appshubcc/Bettbox/releases/download/v1.20.3/Bettbox-1.20.3-linux-amd64.rpm
       # niri recommends these, but Noctalia is the bar and Pantile the terminal
@@ -97,6 +98,11 @@ modules:
         - ublue-os-update-services
         # SDDM is not listed here: this recipe no longer installs it, so an upgrade
         # to this image drops it, and weston, freerdp-libs and neatvnc with it.
+        # kmscon was base-main's console. tty1 runs getty@tty1.service (enabled
+        # below) and Pantile is the terminal; the units' /etc pointers are repaired
+        # by the script module, which runs after this one.
+        - kmscon
+        - kmscon-freetype
 
         # Duplicate CJK variable fonts; the static Noto CJK fonts stay
         - google-noto-sans-cjk-vf-fonts
@@ -105,6 +111,14 @@ modules:
         - default-fonts-cjk-mono
         # The build action signs the image; the CLI is not needed at runtime
         - cosign
+
+  # kmscon's units went with its packages. base-main's /etc still points
+  # autovt@.service and tty1's enable link at them, so the script drops those and
+  # leaves autovt@.service on getty@.service. It comes before the module below,
+  # whose `systemctl enable` adds tty1's links and would not touch the alias.
+  - type: script
+    scripts:
+      - kmscon-cleanup.sh
 
   - type: systemd
     system:

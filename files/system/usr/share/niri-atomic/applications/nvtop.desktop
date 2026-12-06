@@ -1,0 +1,15 @@
+# Hidden by this image: only Pantile and Bettbox are listed as applications.
+# Both keys are set: Noctalia's launcher drops entries with either one, and
+# most other launchers look at NoDisplay alone.
+[Desktop Entry]
+Hidden=true
+NoDisplay=true
+Name=nvtop
+GenericName=GPU Process Monitor
+Type=Application
+Terminal=true
+Exec=nvtop
+Icon=nvtop
+Categories=System;Monitor;
+X-AppImage-Integrate=false
+

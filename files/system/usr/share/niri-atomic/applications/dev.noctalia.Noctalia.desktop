@@ -1,0 +1,20 @@
+# Hidden by this image: only Pantile and Bettbox are listed as applications.
+# Both keys are set: Noctalia's launcher drops entries with either one, and
+# most other launchers look at NoDisplay alone.
+[Desktop Entry]
+Hidden=true
+NoDisplay=true
+Type=Application
+Name=Noctalia
+Comment=A sleek, customizable desktop shell crafted for Wayland.
+Exec=noctalia --daemon
+Icon=noctalia
+Terminal=false
+Categories=Settings;DesktopSettings;
+StartupNotify=false
+Actions=Settings;
+Keywords=desktop;shell;wayland;
+
+[Desktop Action Settings]
+Name=Open Settings
+Exec=sh -c "noctalia msg settings-open || { noctalia --daemon && noctalia msg settings-open; }"

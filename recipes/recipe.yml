@@ -3,11 +3,14 @@
 # image will be published to ghcr.io/<user>/<name>
 name: niri-atomic
 # description will be included in the image's metadata
-description: Fedora Atomic image with Niri + Noctalia, SDDM, fcitx5 and Bettbox.
+description: Fedora Atomic image with Niri + Noctalia, fcitx5 and Bettbox.
 
 # the base image to build on top of (FROM) and the version tag to use
 base-image: ghcr.io/ublue-os/base-main
 image-version: latest # You can pin to a specific version of Fedora as well
+
+# The build action signs the image on the host; no cosign binary belongs inside it
+cosign-version: none
 
 # module configuration, executed in order
 # you can include multiple instances of the same module
@@ -18,18 +21,13 @@ modules:
         destination: / # copies files/system/* (* means everything inside it) into your image's root folder /
 
   - type: dnf
-    repos:
-      copr:
-        - atim/starship
     install:
       packages:
-        - micro
-        - starship
         # Niri (scrollable-tiling Wayland compositor, ships its own session file)
         - niri
-        # SDDM display manager with the generic Wayland greeter
-        - sddm
-        - sddm-wayland-generic
+        # Qt 6 Wayland platform plugin. SDDM's Wayland greeter used to pull it in,
+        # but fcitx5's Qt 6 apps (fcitx5-configtool, the input method module) need it
+        # to start natively on niri.
         - qt6-qtwayland
         # Noctalia (Wayland desktop shell, packaged in Fedora)
         - noctalia
@@ -40,34 +38,74 @@ modules:
         - fcitx5-configtool
         - fcitx5-gtk
         - fcitx5-qt
+        # WebKitGTK 4.1 for Pantile (it also pulls in GTK 3, which Pantile links)
+        - webkit2gtk4.1
         # Bettbox proxy client (upstream RPM)
         - https://github.com/appshubcc/Bettbox/releases/download/v1.20.3/Bettbox-1.20.3-linux-amd64.rpm
-      # niri recommends waybar, but Noctalia provides the bar; don't install it
+      # niri recommends these, but Noctalia is the bar and Pantile the terminal
       exclude:
         - waybar
+        - alacritty
+        - fuzzel
+        - swaylock
     remove:
       packages:
-        # base-main ships IBus and its engines; we use fcitx5 instead
+        # IBus and its engines; fcitx5 is the input method. The engines go first so
+        # that ibus-libs, libchewing and anthy-unicode are left unneeded.
         - ibus
         - ibus-typing-booster
         - ibus-anthy
+        - ibus-chewing
+        - ibus-gtk3
+        - ibus-gtk4
+        - ibus-libs
+        - anthy-unicode
+        - kasumi-unicode
+        - libchewing
+        # Screen reader and speech stack. lpcnetfreedv is not here: the codec2
+        # package, which stays, links liblpcnetfreedv.so.0.
+        - orca
+        - brltty
+        - speech-dispatcher
+        - speech-dispatcher-espeak-ng
+        - speech-dispatcher-utils
+        - speech-dispatcher-libs
+        - espeak-ng
+        - flite
+        # VM guest tools and the GNOME file indexer
+        - open-vm-tools
+        - open-vm-tools-desktop
+        - virtualbox-guest-additions
+        - spice-vdagent
+        - qemu-guest-agent
+        - localsearch
+        # Documentation and diagnostics
+        - git-core-doc # git-core stays: noctalia requires it
+        - sos
+        - mcelog
+        # Firefox; Pantile is the browser
+        - firefox
+        - firefox-langpacks
+        # Flatpak and its update timer. flatpak-session-helper stays: toolbox needs it.
+        - flatpak
+        - flatpak-selinux
+        - flatpak-spawn
+        - ublue-os-update-services
+        # SDDM is not listed here: this recipe no longer installs it, so an upgrade
+        # to this image drops it, and weston, freerdp-libs and neatvnc with it.
 
-  - type: script
-    scripts:
-      - niri-no-waybar.sh
+        # Duplicate CJK variable fonts; the static Noto CJK fonts stay
+        - google-noto-sans-cjk-vf-fonts
+        - google-noto-sans-mono-cjk-vf-fonts
+        - default-fonts-cjk-sans
+        - default-fonts-cjk-mono
+        # The build action signs the image; the CLI is not needed at runtime
+        - cosign
 
   - type: systemd
     system:
       enabled:
-        - sddm
-
-  - type: default-flatpaks
-    configurations:
-      - notify: true # Send notification after install/uninstall is finished (true/false)
-        scope: system
-        # If no repo information is specified, Flathub will be used by default
-        install: # system flatpaks we want all users to have and not remove
-          - org.gnome.Loupe
-      - scope: user # Also add Flathub user repo, but no user packages
+        # No display manager, so make sure the autologin getty comes up
+        - getty@tty1.service
 
   - type: signing # this sets up the proper policy & signing files for signed images to work fully

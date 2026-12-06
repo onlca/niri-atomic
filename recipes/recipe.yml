@@ -3,7 +3,7 @@
 # image will be published to ghcr.io/<user>/<name>
 name: niri-atomic
 # description will be included in the image's metadata
-description: Fedora Atomic image with Niri + Noctalia, fcitx5 and Bettbox.
+description: Fedora Atomic image with Niri + Noctalia, fcitx5, Bettbox and Pantile.
 
 # the base image to build on top of (FROM) and the version tag to use
 base-image: ghcr.io/ublue-os/base-main
@@ -40,6 +40,10 @@ modules:
         - fcitx5-qt
         # WebKitGTK 4.1 for Pantile (it also pulls in GTK 3, which Pantile links)
         - webkit2gtk4.1
+        # Pantile 0.1.0, RPM built from source and attached to this repository's release.
+        # Unsigned (Signature: none): dnf takes URL packages as @commandline, so no
+        # gpg key is needed. Its own requires (glibc, gtk3, webkit2gtk4.1) are met.
+        - https://github.com/onlca/niri-atomic/releases/download/pantile-v0.1.0-20261206/pantile-0.1.0-1.x86_64.rpm
         # Bettbox proxy client (upstream RPM)
         - https://github.com/appshubcc/Bettbox/releases/download/v1.20.3/Bettbox-1.20.3-linux-amd64.rpm
       # niri recommends these, but Noctalia is the bar and Pantile the terminal

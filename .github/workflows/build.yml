@@ -5,6 +5,10 @@ on:
         "00 06 * * *" # build at 06:00 UTC every day
         # (20 minutes after last ublue images start building)
   push:
+    # Only the recipe's own commits build: a release tag would otherwise start a
+    # second build of the unchanged image.
+    branches:
+      - main
     paths-ignore: # don't rebuild if only documentation has changed
       - "**.md"
 
